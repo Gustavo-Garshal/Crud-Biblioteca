@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -69,5 +70,40 @@ class LivroServiceTest {
 
         verify(livroRepository, only()).findByCodigoIsbn(livro.getCodigoIsbn());
         verify(livroRepository, never()).save(any(Livro.class));
+    }
+
+    @Test
+    void salvarComErroCampos() {
+
+        livro.setTitulo(" ");
+        livro.setAutor(" ");
+        livro.setCodigoIsbn("             "); //13 espaços
+        livro.setAnoPublicacao(null);
+        livro.setPreco(null);
+
+        when(livroRepository.findByCodigoIsbn(livro.getCodigoIsbn())).thenReturn(null);
+
+        assertThrows(RuntimeException.class, () -> livroService.salvar(livro));
+
+        verify(livroRepository, only()).findByCodigoIsbn(livro.getCodigoIsbn());
+        verify(livroRepository, never()).save(any(Livro.class));
+    }
+
+    @Test
+    void buscarPorIdSucesso() {
+        when(livroRepository.findById(livro.getId())).thenReturn(Optional.of(livro));
+
+        Livro livroBuscado = livroService.buscarPorId(livro.getId());
+
+        assertAll("Verificar retorno",
+                () -> assertNotNull(livroBuscado),
+                () -> assertEquals(livroBuscado.getId(), livro.getId()),
+                () -> assertEquals(livroBuscado.getTitulo(), livro.getTitulo()),
+                () -> assertEquals(livroBuscado.getAutor(), livro.getAutor()),
+                () -> assertEquals(livroBuscado.getCodigoIsbn(), livro.getCodigoIsbn()),
+                () -> assertEquals(livroBuscado.getPreco(), livro.getPreco()),
+                () -> assertEquals(livroBuscado.getAnoPublicacao(), livro.getAnoPublicacao()));
+
+        verify(livroRepository, only()).findById(livro.getId());
     }
 }

@@ -70,19 +70,19 @@ public class LivroService {
 
         Objects.requireNonNull(livro, "O Livro não pode ser vazio.");
 
-        if (livro.getTitulo().isBlank() || livro.getTitulo() == null){
+        if (livro.getTitulo() == null || livro.getTitulo().isBlank()){
             erros.add("O Titulo precisa ser preenchido.");
         }
 
-        if (livro.getAutor().isBlank() || livro.getAutor() == null){
+        if (livro.getAutor() == null || livro.getAutor().isBlank()){
             erros.add("O Titulo precisa ser preenchido.");
         }
 
-        if (livro.getCodigoIsbn().length() != 13 || livro.getCodigoIsbn() == null){
+        if (livro.getCodigoIsbn() == null || livro.getCodigoIsbn().length() != 13 || livro.getCodigoIsbn().isBlank()){
             erros.add("Codigo ISBN precisa conter 13 digitos");
         }
 
-        if (livro.getPreco().compareTo(BigDecimal.ZERO) <= 0 || livro.getPreco() == null){
+        if (livro.getPreco() == null || livro.getPreco().compareTo(BigDecimal.ZERO) <= 0){
             erros.add("Preco tem que ser maior que zero");
         }
 
