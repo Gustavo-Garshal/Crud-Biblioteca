@@ -11,6 +11,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -105,5 +107,80 @@ class LivroServiceTest {
                 () -> assertEquals(livroBuscado.getAnoPublicacao(), livro.getAnoPublicacao()));
 
         verify(livroRepository, only()).findById(livro.getId());
+    }
+
+    @Test
+    void buscarPorIdErro() {
+        when(livroRepository.findById(livro.getId())).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class, () -> livroService.buscarPorId(livro.getId()));
+
+        verify(livroRepository, only()).findById(livro.getId());
+    }
+
+    @Test
+    void buscarTodosSucesso() {
+        when(livroRepository.findAll()).thenReturn(List.of(livro));
+
+        List<Livro> livros = livroService.buscarTodos();
+
+        assertAll("Valida lista",
+                () -> assertNotNull(livros),
+                () -> assertEquals(1, livros.size()),
+                () -> assertEquals(livro.getId(), livros.getFirst().getId()),
+                () -> assertEquals(livro.getTitulo(), livros.getFirst().getTitulo()));
+
+        verify(livroRepository, only()).findAll();
+    }
+
+    @Test
+    void buscarTodosErro() {
+        when(livroRepository.findAll()).thenReturn(Collections.emptyList());
+
+        List<Livro> livros = livroService.buscarTodos();
+
+        assertNotNull(livros);
+        assertTrue(livros.isEmpty());
+
+        verify(livroRepository, only()).findAll();
+    }
+
+    @Test
+    void atualizarSucesso(){
+
+        Livro livroOld = new Livro(
+                1L,
+                "titulo old",
+                "autor old",
+                "1234567892222",
+                BigDecimal.valueOf(1),
+                LocalDate.of(2010,1,1));
+
+        when(livroRepository.findById(livroOld.getId())).thenReturn(Optional.of(livroOld));
+        when(livroRepository.save(livroOld)).thenReturn(livroOld);
+
+        Livro livroAtt = livroService.atualizar(livroOld.getId(), livro);
+
+        assertAll("Valida atualização",
+                () -> assertNotNull(livroAtt),
+                () -> assertEquals(livro.getId(), livroAtt.getId()),
+                () -> assertEquals(livro.getTitulo(), livroAtt.getTitulo()),
+                () -> assertEquals(livro.getAutor(), livroAtt.getAutor()),
+                () -> assertEquals(livro.getCodigoIsbn(), livroAtt.getCodigoIsbn()),
+                () -> assertEquals(livro.getPreco(), livroAtt.getPreco()),
+                () -> assertEquals(livro.getAnoPublicacao(), livroAtt.getAnoPublicacao()));
+
+        verify(livroRepository, times(1)).findById(livroOld.getId());
+        verify(livroRepository, times(1)).save(livroOld);
+    }
+
+    @Test
+    void atualizarErro(){
+        when(livroRepository.findById(livro.getId())).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class, () -> livroService.atualizar(livro.getId(), livro));
+
+        verify(livroRepository, only()).findById(livro.getId());
+        verify(livroRepository, never()).save(any(Livro.class));
     }
 }
