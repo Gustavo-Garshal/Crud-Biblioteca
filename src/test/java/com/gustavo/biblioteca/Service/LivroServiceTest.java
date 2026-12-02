@@ -183,4 +183,24 @@ class LivroServiceTest {
         verify(livroRepository, only()).findById(livro.getId());
         verify(livroRepository, never()).save(any(Livro.class));
     }
+
+    @Test
+    void deletarSucesso(){
+        when(livroRepository.findById(livro.getId())).thenReturn(Optional.of(livro));
+
+        assertDoesNotThrow(() -> livroService.deletar(livro.getId()));
+
+        verify(livroRepository, times(1)).findById(livro.getId());
+        verify(livroRepository, times(1)).delete(livro);
+    }
+
+    @Test
+    void deletarErro(){
+        when(livroRepository.findById(livro.getId())).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class, () -> livroService.deletar(livro.getId()));
+
+        verify(livroRepository, only()).findById(livro.getId());
+        verify(livroRepository, never()).delete(any(Livro.class));
+    }
 }
